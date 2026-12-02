@@ -1,16 +1,16 @@
 # Moyang Wang's LLM from Scratch
 
-Independent implementation based on Stanford CS336 Assignment 1.
+A small decoder-only language model built from scratch in PyTorch: byte-level BPE
+tokenizer, Transformer (RoPE, Pre-RMSNorm, SwiGLU), cross-entropy, AdamW, cosine
+learning-rate schedule, gradient clipping, checkpointing, and top-k / top-p sampling,
+all written by hand instead of using PyTorch's built-in layers and optimizers
+(no `nn.Linear`, `nn.Embedding`, or `torch.optim.AdamW`). Pretrained on TinyStories.
 
-[Open the training notebook in Colab](https://colab.research.google.com/github/mwang693-rgb/cs336-assignment1/blob/main/notebooks/colab_train.ipynb)
+[Open the training notebook in Colab](https://colab.research.google.com/github/mwang693-rgb/llm-from-scratch/blob/main/notebooks/colab_train.ipynb)
 
-The notebook checks the GPU, prepares TinyStories, runs a 100-step smoke experiment,
-and supports a full 327.68M-token baseline. Checkpoints, metrics, and generated text
-are saved to Google Drive. Change MODE to full after the smoke run succeeds.
-
-Default model configuration is 22,696,448 parameters, 4 layers, 16 heads,
-d_model 512, d_ff 1344, context length 256, vocabulary size 10,000, RoPE,
-Pre-RMSNorm, and SwiGLU. Input embeddings and the output head use separate weights.
+Default model: 22,696,448 parameters, 4 layers, 16 heads, d_model 512, d_ff 1344,
+context length 256, vocabulary size 10,000. Input embeddings and the output head
+use separate weights. The 10K byte-level BPE tokenizer is in `vocab.pkl` and `merges.pkl`.
 
 ## Results: TinyStories pretraining
 
@@ -28,58 +28,28 @@ Files in [`results/tinystories_lr3e-4/`](results/tinystories_lr3e-4/): `metrics.
 (logged every 200 steps), `config.json`, `loss.png`, and a sample in `generation.txt`.
 The checkpoint (~270 MB) is not included.
 
-The supplied vocab.pkl and merges.pkl contain the existing 10K byte-level BPE tokenizer.
-See the retained Stanford handout and original instructions below.
-
----
-
-# CS336 Spring 2025 Assignment 1: Basics
-
-For a full description of the assignment, see the assignment handout at
-[cs336_assignment1_basics.pdf](./cs336_assignment1_basics.pdf)
-
-If you see any issues with the assignment handout or code, please feel free to
-raise a GitHub issue or open a pull request with a fix.
-
-## Setup
-
-### Environment
-We manage our environments with `uv` to ensure reproducibility, portability, and ease of use.
-Install `uv` [here](https://github.com/astral-sh/uv#installation) (recommended), or run `pip install uv`/`brew install uv`.
-We recommend reading a bit about managing projects in `uv` [here](https://docs.astral.sh/uv/guides/projects/#managing-dependencies) (you will not regret it!).
-
-You can now run any code in the repo using
-```sh
-uv run <python_file_path>
-```
-and the environment will be automatically solved and activated when necessary.
-
-### Run unit tests
-
+## Run it
 
 ```sh
+uv sync
 uv run pytest
 ```
 
-Initially, all tests should fail with `NotImplementedError`s.
-To connect your implementation to the tests, complete the
-functions in [./tests/adapters.py](./tests/adapters.py).
+The Colab notebook checks the GPU, prepares TinyStories, runs a 100-step smoke test,
+then the full 327.68M-token run. Checkpoints, metrics, and samples are saved to Google Drive.
 
-### Download data
-Download the TinyStories data and a subsample of OpenWebText
+Data: [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories)
+(`TinyStoriesV2-GPT4-train.txt`, `TinyStoriesV2-GPT4-valid.txt`).
 
-``` sh
-mkdir -p data
-cd data
+## Roadmap
 
-wget https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-train.txt
-wget https://huggingface.co/datasets/roneneldan/TinyStories/resolve/main/TinyStoriesV2-GPT4-valid.txt
+- [x] Tokenizer, Transformer, optimizer, training loop
+- [x] Pretraining on TinyStories
+- [ ] Supervised fine-tuning
+- [ ] Reinforcement learning
+- [ ] Mixture-of-experts variant
 
-wget https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/main/owt_train.txt.gz
-gunzip owt_train.txt.gz
-wget https://huggingface.co/datasets/stanford-cs336/owt-sample/resolve/main/owt_valid.txt.gz
-gunzip owt_valid.txt.gz
+## Acknowledgment
 
-cd ..
-```
-
+The task specification and unit tests follow Stanford CS336 (Spring 2025)
+Assignment 1, used under the MIT license in `LICENSE`.
