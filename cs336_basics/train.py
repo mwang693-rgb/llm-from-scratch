@@ -50,6 +50,8 @@ def main():
     parser.add_argument("--num-heads", type=int, default=16)
     parser.add_argument("--num-layers", type=int, default=4)
     parser.add_argument("--rope-theta", type=float, default=10000)
+    parser.add_argument("--tie-embeddings", action="store_true",
+                        help="share the input embedding and lm_head matrix (ablation; default is untied)")
     parser.add_argument("--max-lr", type=float, default=3e-4)
     parser.add_argument("--min-lr", type=float, default=3e-5)
     parser.add_argument("--warmup-steps", type=int)
@@ -82,7 +84,10 @@ def main():
         context_length=args.context_length,
         num_layer=args.num_layers,
         rope_theta=args.rope_theta,
+        tie_embeddings=args.tie_embeddings,
     ).to(args.device)
+    num_params = sum(p.numel() for p in model.parameters())
+    print(json.dumps({"parameters": num_params, "tie_embeddings": args.tie_embeddings}), flush=True)
     optimizer = AdamW(
         model.parameters(), lr=args.max_lr, betas=(args.beta1, args.beta2),
         eps=args.eps, weight_decay=args.weight_decay,
