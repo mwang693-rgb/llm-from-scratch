@@ -1,4 +1,4 @@
-# Steven's CS336 Assignment 1
+# Moyang Wang's CS336 Assignment 1
 
 Independent implementation based on Stanford CS336 Assignment 1.
 
@@ -11,7 +11,22 @@ are saved to Google Drive. Change MODE to full after the smoke run succeeds.
 Default model configuration is 22,696,448 parameters, 4 layers, 16 heads,
 d_model 512, d_ff 1344, context length 256, vocabulary size 10,000, RoPE,
 Pre-RMSNorm, and SwiGLU. Input embeddings and the output head use separate weights.
-Local training outcomes are not yet verified in this repository.
+
+## Results: TinyStories pretraining
+
+Full run on Colab GPU (Nov 17, 2026): 20,000 steps, batch size 64, context 256
+(327.68M tokens), peak learning rate 3e-4 with cosine decay, about 70 minutes.
+
+| | Step 200 | Step 20,000 (final) |
+|---|---|---|
+| Training loss | 5.26 | 1.48 |
+| Validation loss | 5.22 | **1.47** |
+
+![Training and validation loss](results/tinystories_lr3e-4/loss.png)
+
+Files in [`results/tinystories_lr3e-4/`](results/tinystories_lr3e-4/): `metrics.jsonl`
+(logged every 200 steps), `config.json`, `loss.png`, and a sample in `generation.txt`.
+The checkpoint (~270 MB) is not included.
 
 The supplied vocab.pkl and merges.pkl contain the existing 10K byte-level BPE tokenizer.
 See the retained Stanford handout and original instructions below.
