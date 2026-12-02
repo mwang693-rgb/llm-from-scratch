@@ -1,4 +1,4 @@
-# Moyang Wang's CS336 Assignment 1
+# Moyang Wang's LLM from 0
 
 Independent implementation based on Stanford CS336 Assignment 1.
 
