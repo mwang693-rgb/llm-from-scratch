@@ -1,4 +1,4 @@
-# Moyang Wang's LLM from 0
+# Moyang Wang's LLM from Scratch
 
 Independent implementation based on Stanford CS336 Assignment 1.
 
